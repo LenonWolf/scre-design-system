@@ -118,8 +118,47 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                     ...style,
                 }}
             >
-                {loading && <span aria-hidden="true">⏳</span>}
-                {success && <span aria-hidden="true">✓</span>}
+                {loading && (
+                    <svg
+                        aria-hidden="true"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        style={{ flexShrink: 0 }}
+                    >
+                        <circle cx="12" cy="12" r="9" opacity="0.25" />
+                        <path d="M21 12a9 9 0 0 0-9-9">
+                        <animateTransform
+                            attributeName="transform"
+                            type="rotate"
+                            from="0 12 12"
+                            to="360 12 12"
+                            dur="0.8s"
+                            repeatCount="indefinite"
+                        />
+                        </path>
+                    </svg>
+                )}
+                {success && !loading && (
+                    <svg
+                        aria-hidden="true"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ flexShrink: 0 }}
+                    >
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                )}
                 {children}
             </button>
         );
