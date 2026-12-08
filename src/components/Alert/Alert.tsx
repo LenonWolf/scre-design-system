@@ -8,70 +8,87 @@ export const Alert = ({
     style,
     ...props
 }: AlertProps) => {
-    const getVariantStyles = () => {
-        switch (variant) {
-            case 'error':
-                return {
-                    bg: colors.white,
-                    border: `3px solid ${colors.error}`,
-                    text: colors.error,
-                    icon: '!',
-                };
-            case 'success':
-                return {
-                    bg: colors.success,
-                    border: `1px solid ${colors.success}`,
-                    text: colors.forest,
-                    icon: '✓',
-                };
-            case 'info':
-            default:
-                return {
-                    bg: colors.info,
-                    border: `1px solid ${colors.info}`,
-                    text: colors.forest,
-                    icon: 'i',
-                };
-        }
-    };
-
-    const theme = getVariantStyles();
+    const theme = {
+        error: {
+            background: colors.errorSurface,
+            border: colors.errorBorder,
+            text: colors.errorText,
+            icon: '!',
+        },
+        success: {
+            background: colors.success,
+            border: colors.borderSubtle,
+            text: colors.text,
+            icon: '✓',
+        },
+        info: {
+            background: colors.info,
+            border: colors.borderSubtle,
+            text: colors.text,
+            icon: 'i',
+        },
+    }[variant];
 
     return (
         <div
+            {...props}
+            role={variant === 'error' ? 'alert' : 'status'}
             style={{
-                backgroundColor: theme.bg,
-                border: theme.border,
+                backgroundColor: theme.background,
+                border: `1px solid ${theme.border}`,
                 borderRadius: radii.md,
                 padding: spacing.md,
                 display: 'flex',
+                flexDirection: 'row',
                 alignItems: 'flex-start',
-                gap: spacing.md,
+                justifyContent: 'flex-start',
+                gap: '12px',
                 fontFamily: typography.fontFamily,
                 color: theme.text,
+                textAlign: 'left',
                 ...style,
             }}
-            {...props}
         >
-            {/* Icono de la alerta */}
-            <div 
+            <span
+                aria-hidden="true"
                 style={{
+                    flex: '0 0 20px',
                     fontWeight: typography.weights.bold,
                     fontSize: typography.sizes.subtitulo,
                     lineHeight: 1,
+                    textAlign: 'left',
                 }}
             >
                 {theme.icon}
-            </div>
+            </span>
 
-            {/* Contenido */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: spacing.xs, paddingTop: '4px' }}>
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: spacing.xs,
+                    paddingTop: '4px',
+                    minWidth: 0,
+                    textAlign: 'left',
+                }}
+            >
                 {title && (
-                    <span style={{ fontSize: typography.sizes.texto, fontWeight: typography.weights.bold }}>
+                    <strong
+                        style={{
+                            fontSize: typography.sizes.texto,
+                            fontWeight: typography.weights.bold,
+                        }}
+                    >
                         {title}
-                    </span>
+                    </strong>
                 )}
-                <span style={{ fontSize: typography.sizes.apoyo, fontWeight: typography.weights.regular }}>
+                <span
+                    style={{
+                        fontSize: typography.sizes.apoyo,
+                        fontWeight: typography.weights.regular,
+                    }}
+                >
                     {children}
                 </span>
             </div>

@@ -1,117 +1,144 @@
-import { useState } from 'react';
+import { forwardRef, useId, useState } from 'react';
 import type { InputProps } from './Input.types';
 import { colors, typography, spacing, radii, motion } from '../../tokens';
 
-export const Input = ({
-    label,
-    error,
-    icon,
-    fullWidth = true,
-    disabled = false,
-    value,
-    onFocus,
-    onBlur,
-    ...props
-}: InputProps) => {
-    const [isHovered, setIsHovered] = useState(false);
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
+    {
+        label,
+        error,
+        icon,
+        fullWidth = true,
+        disabled = false,
+        value,
+        id,
+        onFocus,
+        onBlur,
+        className,
+        style,
+        'aria-invalid': ariaInvalid,
+        'aria-describedby': ariaDescribedBy,
+        ...props
+    },
+    ref,
+) {
     const [isFocused, setIsFocused] = useState(false);
-
-    const isCompleted = value !== undefined && value !== '';
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const errorId = `${inputId}-error`;
+    const errorText = typeof error === 'string' ? error : undefined;
+    const describedBy =
+        [ariaDescribedBy, errorText ? errorId : undefined]
+            .filter(Boolean)
+            .join(' ') || undefined;
     const hasError = Boolean(error);
 
-    const getBorder = () => {
-        if (disabled) return `1px solid ${colors.disabled}`;
-        
-        if (hasError) return `3px solid ${colors.error}`; 
-        
-        if (isFocused) return `3px solid ${colors.primaryHover}`;
-        
-        if (isHovered || isCompleted) return `1px solid ${colors.primary}`;
-        
-        return `1px solid ${colors.border}`;
-    };
-
     return (
-        <div 
-            style={{ 
-                display: 'flex', 
-                flexDirection: 'column', 
+        <div
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
                 gap: spacing.xs,
                 width: fullWidth ? '100%' : 'auto',
                 fontFamily: typography.fontFamily,
             }}
         >
-            {/* Etiqueta (Label) */}
             {label && (
-                <label 
-                style={{ 
-                    fontSize: typography.sizes.apoyo, 
-                    fontWeight: typography.weights.bold,
-                    color: disabled ? colors.disabled : colors.text 
-                }}
+                <label
+                    htmlFor={inputId}
+                    style={{
+                        fontSize: typography.sizes.apoyo,
+                        fontWeight: typography.weights.bold,
+                        color: disabled ? colors.disabled : colors.text,
+                        textAlign: 'left',
+                    }}
                 >
-                {label}
+                    {label}
                 </label>
             )}
 
-            {/* Contenedor del Input */}
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 {icon && (
-                <span style={{ position: 'absolute', left: spacing.md, color: colors.text }}>
-                    {icon}
-                </span>
+                    <span
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute',
+                            left: spacing.md,
+                            color: colors.text,
+                        }}
+                    >
+                        {icon}
+                    </span>
                 )}
-                
+
                 <input
+                    {...props}
+                    ref={ref}
+                    id={inputId}
+                    className={className}
                     value={value}
                     disabled={disabled}
-                    onMouseEnter={() => !disabled && setIsHovered(true)}
-                    onMouseLeave={() => !disabled && setIsHovered(false)}
-                    onFocus={(e) => {
-                        if (!disabled) setIsFocused(true);
-                        if (onFocus) onFocus(e);
+                    aria-invalid={ariaInvalid ?? hasError}
+                    aria-describedby={describedBy}
+                    onFocus={(event) => {
+                        setIsFocused(true);
+                        onFocus?.(event);
                     }}
-                    onBlur={(e) => {
-                        if (!disabled) setIsFocused(false);
-                        if (onBlur) onBlur(e);
+                    onBlur={(event) => {
+                        setIsFocused(false);
+                        onBlur?.(event);
                     }}
                     style={{
                         width: '100%',
-                        backgroundColor: disabled ? colors.background : colors.white,
+                        minHeight: '44px',
+                        boxSizing: 'border-box',
+                        backgroundColor: colors.surface,
                         color: colors.text,
-                        border: getBorder(),
+                        border: `1px solid ${colors.border}`,
                         borderRadius: radii.md,
-                        padding: `${spacing.md}`,
+                        padding: spacing.md,
                         paddingLeft: icon ? spacing.xl : spacing.md,
                         fontSize: typography.sizes.texto,
                         outline: 'none',
-                        transition: `all ${motion.focus}`, // Transición suave
+                        boxShadow: isFocused
+                            ? `0 0 0 2px ${hasError ? colors.errorBorder : colors.primaryHover}`
+                            : 'none',
+                        transition: `box-shadow ${motion.focus}`,
                         cursor: disabled ? 'not-allowed' : 'text',
                         opacity: disabled ? 0.6 : 1,
+                        ...style,
                     }}
-                    {...props}
                 />
-                
-                {/* Icono de error */}
+
                 {hasError && (
-                <span style={{ position: 'absolute', right: spacing.md, color: colors.error, fontWeight: 'bold' }}>
-                    !
-                </span>
+                    <span
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute',
+                            right: spacing.md,
+                            color: colors.error,
+                            fontWeight: 'bold',
+                        }}
+                    >
+                        !
+                    </span>
                 )}
             </div>
 
-            {/* Mensaje de error o apoyo */}
-            {typeof error === 'string' && (
-                <span 
-                    style={{ 
-                        fontSize: typography.sizes.apoyo, 
-                        color: colors.error, // Usamos tu color oscuro, no rojo
-                        fontWeight: typography.weights.regular 
+            {errorText && (
+                <span
+                    id={errorId}
+                    style={{
+                        fontSize: typography.sizes.apoyo,
+                        color: colors.errorText,
+                        fontWeight: typography.weights.regular,
+                        textAlign: 'left',
                     }}
                 >
-                    {error}
+                    {errorText}
                 </span>
             )}
         </div>
     );
-};
+});
+
+Input.displayName = 'Input';

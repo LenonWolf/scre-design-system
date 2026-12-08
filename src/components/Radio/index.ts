@@ -1,2 +1,2 @@
-export * from './Radio';
-export * from './Radio.types';
+export { Radio } from './Radio';
+export type { RadioProps } from './Radio.types';

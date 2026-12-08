@@ -1,2 +1,2 @@
-export * from './Dropdown';
-export * from './Dropdown.types';
+export { Dropdown } from './Dropdown';
+export type { DropdownOption, DropdownProps } from './Dropdown.types';

@@ -1,90 +1,144 @@
-import { useState } from 'react';
+import { forwardRef, useId, useState } from 'react';
 import type { RadioProps } from './Radio.types';
 import { colors, typography, spacing, motion } from '../../tokens';
 
-export const Radio = ({
-    checked = false,
-    disabled = false,
-    label,
-    onChange,
-    ...props
-}: RadioProps) => {
-    const [isHovered, setIsHovered] = useState(false);
-    const [isFocused, setIsFocused] = useState(false);
+export const Radio = forwardRef<HTMLInputElement, RadioProps>(
+    function Radio(
+        {
+            checked = false,
+            disabled = false,
+            label,
+            error,
+            onChange,
+            onFocus,
+            onBlur,
+            id,
+            className,
+            style,
+            'aria-invalid': ariaInvalid,
+            'aria-describedby': ariaDescribedBy,
+            ...props
+        },
+        ref,
+    ) {
+        const [isFocused, setIsFocused] = useState(false);
+        const generatedId = useId();
+        const inputId = id ?? generatedId;
+        const errorId = `${inputId}-error`;
+        const errorText = typeof error === 'string' ? error : undefined;
+        const describedBy =
+            [ariaDescribedBy, errorText ? errorId : undefined]
+                .filter(Boolean)
+                .join(' ') || undefined;
 
-    const getBorder = () => {
-        if (disabled) return `1px solid ${colors.disabled}`;
-        if (isFocused) return `3px solid ${colors.primaryHover}`;
-        if (checked) return `1px solid ${colors.primary}`;
-        if (isHovered) return `1px solid ${colors.primaryHover}`;
-        return `1px solid ${colors.border}`;
-    };
-
-    return (
-        <label
-            onMouseEnter={() => !disabled && setIsHovered(true)}
-            onMouseLeave={() => !disabled && setIsHovered(false)}
-            style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: spacing.sm,
-                cursor: disabled ? 'not-allowed' : 'pointer',
-                opacity: disabled ? 0.6 : 1,
-                fontFamily: typography.fontFamily,
-            }}
-        >
-            {/* Input nativo ocultos */}
-            <input
-                type="radio"
-                checked={checked}
-                disabled={disabled}
-                onChange={onChange}
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-                style={{
-                    opacity: 0,
-                    width: 0,
-                    height: 0,
-                    position: 'absolute',
-                }}
-                {...props}
-            />
-
-            {/* Círculo exterior */}
+        return (
             <div
                 style={{
-                    width: '20px',
-                    height: '20px',
-                    backgroundColor: disabled ? colors.background : colors.white,
-                    border: getBorder(),
-                    borderRadius: '50%', // Circular
                     display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: `all ${motion.hover}`,
-                    boxSizing: 'border-box',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: spacing.xs,
+                    fontFamily: typography.fontFamily,
                 }}
             >
-                {/* Círculo interior */}
-                {checked && (
-                    <div
+                <label
+                    htmlFor={inputId}
+                    style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: spacing.sm,
+                        cursor: disabled ? 'not-allowed' : 'pointer',
+                        opacity: disabled ? 0.6 : 1,
+                    }}
+                >
+                    <input
+                        {...props}
+                        ref={ref}
+                        id={inputId}
+                        className={className}
+                        type="radio"
+                        checked={checked}
+                        disabled={disabled}
+                        aria-invalid={ariaInvalid ?? Boolean(error)}
+                        aria-describedby={describedBy}
+                        onChange={onChange}
+                        onFocus={(event) => {
+                            setIsFocused(true);
+                            onFocus?.(event);
+                        }}
+                        onBlur={(event) => {
+                            setIsFocused(false);
+                            onBlur?.(event);
+                        }}
                         style={{
-                            width: '10px',
-                            height: '10px',
-                            backgroundColor: disabled ? colors.disabled : colors.primary,
-                            borderRadius: '50%',
-                            transition: `all ${motion.hover}`,
+                            opacity: 0,
+                            width: '1px',
+                            height: '1px',
+                            position: 'absolute',
+                            ...style,
                         }}
                     />
+
+                    <span
+                        aria-hidden="true"
+                        style={{
+                            width: '20px',
+                            height: '20px',
+                            flex: '0 0 20px',
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${
+                                isFocused ? colors.primaryHover : colors.border
+                            }`,
+                            borderRadius: '50%',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            transition: `all ${motion.hover}`,
+                            boxSizing: 'border-box',
+                            boxShadow: isFocused
+                                ? `0 0 0 2px ${colors.primaryHover}`
+                                : 'none',
+                        }}
+                    >
+                        {checked && (
+                            <span
+                                style={{
+                                    width: '10px',
+                                    height: '10px',
+                                    backgroundColor: colors.primary,
+                                    borderRadius: '50%',
+                                }}
+                            />
+                        )}
+                    </span>
+
+                    {label && (
+                        <span
+                            style={{
+                                fontSize: typography.sizes.texto,
+                                color: colors.text,
+                                textAlign: 'left',
+                            }}
+                        >
+                            {label}
+                        </span>
+                    )}
+                </label>
+
+                {errorText && (
+                    <span
+                        id={errorId}
+                        style={{
+                            fontSize: typography.sizes.apoyo,
+                            color: colors.errorText,
+                        }}
+                    >
+                        {errorText}
+                    </span>
                 )}
             </div>
+        );
+    },
+);
 
-            {/* Etiqueta */}
-            {label && (
-                <span style={{ fontSize: typography.sizes.texto, color: colors.text }}>
-                    {label}
-                </span>
-            )}
-        </label>
-    );
-};
+Radio.displayName = 'Radio';

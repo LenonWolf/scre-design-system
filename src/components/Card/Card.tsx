@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import type { CardProps } from './Card.types';
-import { colors, spacing, radii, motion } from '../../tokens';
+import { colors, spacing, motion } from '../../tokens';
 
 export const Card = ({
     children,
@@ -10,31 +9,20 @@ export const Card = ({
     style,
     ...props
 }: CardProps) => {
-    const [isHovered, setIsHovered] = useState(false);
     const isInteractive = Boolean(onClick) && !disabled;
-
-    const getBorder = () => {
-        if (disabled) return `1px solid ${colors.disabled}`;
-        if (selected) return `3px solid ${colors.primary}`;
-        if (isHovered && isInteractive) return `1px solid ${colors.primaryHover}`;
-        
-        return `1px solid ${colors.border}`;
-    };
 
     return (
         <div
             onClick={isInteractive ? onClick : undefined}
-            onMouseEnter={() => isInteractive && setIsHovered(true)}
-            onMouseLeave={() => isInteractive && setIsHovered(false)}
             style={{
-                backgroundColor: disabled ? colors.background : colors.white,
-                border: getBorder(),
-                borderRadius: radii.md,
+                backgroundColor: colors.cardSurface,
+                border: `1px solid ${colors.borderSubtle}`,
+                borderRadius: '16px',
                 padding: spacing.lg,
                 cursor: isInteractive ? 'pointer' : (disabled ? 'not-allowed' : 'default'),
                 transition: `all ${motion.hover}`,
                 opacity: disabled ? 0.6 : 1,
-                boxShadow: 'none', 
+                boxShadow: selected ? `0 0 0 2px ${colors.primary}` : 'none',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: spacing.md,

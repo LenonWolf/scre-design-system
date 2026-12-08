@@ -1,2 +1,2 @@
-export * from './Checkbox';
-export * from './Checkbox.types';
+export { Checkbox } from './Checkbox';
+export type { CheckboxProps } from './Checkbox.types';

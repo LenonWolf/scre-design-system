@@ -9,23 +9,25 @@ export default defineConfig({
     dts({
       include: ['src'],
       insertTypesEntry: true,
-      tsconfigPath: './tsconfig.app.json'
-    })
+      tsconfigPath: './tsconfig.app.json',
+    }),
   ],
   build: {
+    copyPublicDir: false,
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
       name: 'ScreDesignSystem',
-      fileName: (format) => `scre-design-system.${format}.js`
+      fileName: (format) => `scre-design-system.${format}.js`,
     },
     rollupOptions: {
       external: ['react', 'react-dom', 'react/jsx-runtime'],
       output: {
         globals: {
           react: 'React',
-          'react-dom': 'ReactDOM'
-        }
-      }
-    }
-  }
+          'react-dom': 'ReactDOM',
+          'react/jsx-runtime': 'jsxRuntime',
+        },
+      },
+    },
+  },
 });
