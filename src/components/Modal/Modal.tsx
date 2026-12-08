@@ -1,7 +1,31 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { ModalProps } from './Modal.types';
 import { colors, typography, spacing, radii, elevation } from '../../tokens';
 import { Button } from '../Button';
+
+const FOCUSABLE_SELECTOR = [
+    'a[href]:not([tabindex="-1"])',
+    'area[href]:not([tabindex="-1"])',
+    'button:not(:disabled):not([tabindex="-1"])',
+    'input:not(:disabled):not([type="hidden"]):not([tabindex="-1"])',
+    'select:not(:disabled):not([tabindex="-1"])',
+    'textarea:not(:disabled):not([tabindex="-1"])',
+    '[contenteditable="true"]:not([tabindex="-1"])',
+    '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
+function getFocusableElements(container: HTMLElement): HTMLElement[] {
+    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((element) => {
+        if (element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+
+        const computedStyle = window.getComputedStyle(element);
+        return (
+            computedStyle.display !== 'none' &&
+            computedStyle.visibility !== 'hidden' &&
+            element.getClientRects().length > 0
+        );
+    });
+}
 
 export const Modal = ({
     isOpen,
@@ -21,18 +45,66 @@ export const Modal = ({
 }: ModalProps) => {
     const generatedId = useId();
     const titleId = `${generatedId}-title`;
+    const modalRef = useRef<HTMLDivElement>(null);
+    const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+    const onCloseRef = useRef(onClose);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
 
     useEffect(() => {
         if (!isOpen) return;
+
+        const modal = modalRef.current;
+        if (!modal) return;
+
+        const activeElement = document.activeElement;
+        previouslyFocusedRef.current =
+            activeElement instanceof HTMLElement ? activeElement : null;
+
+        const focusableElements = getFocusableElements(modal);
+        (focusableElements[0] ?? modal).focus();
+
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
-                onClose();
+                onCloseRef.current();
+                return;
+            }
+
+            if (event.key !== 'Tab') return;
+
+            const currentFocusableElements = getFocusableElements(modal);
+            if (currentFocusableElements.length === 0) {
+                event.preventDefault();
+                modal.focus();
+                return;
+            }
+
+            const first = currentFocusableElements[0];
+            const last = currentFocusableElements[currentFocusableElements.length - 1];
+            const current = document.activeElement;
+            const currentIsFocusable =
+                current instanceof HTMLElement && currentFocusableElements.includes(current);
+
+            if (event.shiftKey && (current === first || !currentIsFocusable)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (current === last || !currentIsFocusable)) {
+                event.preventDefault();
+                first.focus();
             }
         };
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, onClose]);
+
+        document.addEventListener('keydown', handleKeyDown, true);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown, true);
+            const previouslyFocused = previouslyFocusedRef.current;
+            previouslyFocusedRef.current = null;
+            if (previouslyFocused?.isConnected) previouslyFocused.focus();
+        };
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
@@ -57,6 +129,7 @@ export const Modal = ({
         >
             <div
                 {...props}
+                ref={modalRef}
                 id={id}
                 className={className}
                 role="dialog"
